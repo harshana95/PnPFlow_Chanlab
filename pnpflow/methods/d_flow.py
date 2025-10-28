@@ -116,6 +116,7 @@ class D_FLOW(object):
 
                 def closure():
                     optim_img.zero_grad()  # Reset gradients
+                    d = z.shape[1] * z.shape[2] * z.shape[3] # total number of pixels: Edit Harshana
                     reg = - torch.clamp(self.gaussian(z), min=-1e6, max=1e6) + (
                         d - 1) * torch.log(torch.sqrt(torch.sum(z**2, dim=(1, 2, 3))) + 1e-5)
 

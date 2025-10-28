@@ -11,7 +11,26 @@ class Degradation:
     def H_adj(self, x):
         raise NotImplementedError()
 
+class Colorization(Degradation):
+    def __init__(self):
+        super().__init__()
+        # self.coef = torch.tensor([0.2989, 0.5870, 0.1140]).view(1, 3, 1, 1)  # Standard weights for RGB to Grayscale conversion
+        self.coef = torch.tensor([1/3, 1/3, 1/3]).view(1, 3, 1, 1)
+        self.base = (self.coef ** 2).sum()
 
+    def H(self, x):        
+        if x.device != self.coef.device:
+            self.coef = self.coef.to(x.device)
+        # Convert RGB to Grayscale using standard weights
+        return (x*self.coef).sum(dim=1, keepdim=True).repeat(1, 3, 1, 1)
+
+    def H_adj(self, x):
+        if x.device != self.coef.device:
+            self.coef = self.coef.to(x.device)
+        # grayscale image has 3 repeated channels, so we choose any one channel and repeat it
+        x = x[:, 0:1, :, :].repeat(1, 3, 1, 1)
+        return x*self.coef/self.base
+    
 class Denoising(Degradation):
     def H(self, x):
         return x

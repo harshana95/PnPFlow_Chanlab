@@ -189,6 +189,15 @@ def main():
             kernel_size = 61
             degradation = GaussianDeblurring(
                 sigma_blur, kernel_size, "fft", args.num_channels, args.dim_image, device)
+        elif args.problem == "colorization":
+            if args.noise_type == 'laplace':
+                sigma_noise = 0.3
+            elif args.noise_type == 'gaussian':
+                sigma_noise = 0.05
+            degradation = Colorization()
+        else:
+            raise ValueError("The problem your entered does not exist")
+
 
         print('Solving the {} inverse problem with the method {}...'.format(
             args.problem, args.method))
